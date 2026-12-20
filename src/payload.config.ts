@@ -66,8 +66,10 @@ export default buildConfig({
     },
     // The deployed CMS shares its environment's database with the other WSJ27
     // apps and keeps to a schema of its own (`cms`). Unset means `public`, which
-    // is what local development and the docker-compose database use.
-    schemaName: process.env.DATABASE_SCHEMA || 'public',
+    // is what local development and the docker-compose database use — and it
+    // has to be left out rather than spelled: drizzle refuses a schema named
+    // `public` and Payload does not start.
+    schemaName: process.env.DATABASE_SCHEMA || undefined,
     prodMigrations: migrations,
   }),
   sharp,
