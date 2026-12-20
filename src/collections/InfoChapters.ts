@@ -35,10 +35,16 @@ export const InfoChapters: CollectionConfig = {
         // `updatedAt` — measured, not assumed — and that date is reader-facing
         // on /handbok: reordering a chapter would otherwise tell every reader
         // that all of its pages changed today, when not a word of them did.
-        const drizzle = (
-          req.payload.db as unknown as { drizzle?: { execute: (q: unknown) => Promise<unknown> } }
-        ).drizzle
-        if (!drizzle) return
+        const { drizzle, tables } = req.payload.db as unknown as {
+          drizzle?: { execute: (q: unknown) => Promise<unknown> }
+          tables?: Record<string, unknown>
+        }
+        // The table comes from the adapter, never as a quoted name: deployed,
+        // the CMS lives in schema `cms`, and a bare "info_page" resolves
+        // through the connection's search_path to `public`, where it does not
+        // exist. The adapter's table object renders as "cms"."info_page".
+        const infoPage = tables?.info_page
+        if (!drizzle || !infoPage) return
 
         // The chapter's share of the number, worked out here rather than in
         // SQL: `$1 * $2` leaves Postgres with two unknowns and no operator to
@@ -47,7 +53,7 @@ export const InfoChapters: CollectionConfig = {
         const base = bookPosition(doc.order ?? 0, 0)
 
         await drizzle.execute(
-          sql`UPDATE "info_page" SET "position" = ${base}::numeric + "order" WHERE "chapter_id" = ${doc.id}`,
+          sql`UPDATE ${infoPage} SET "position" = ${base}::numeric + "order" WHERE "chapter_id" = ${doc.id}`,
         )
       },
     ],
