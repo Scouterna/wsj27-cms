@@ -313,9 +313,14 @@ before deploying.
 
 ```bash
 pnpm test:int   # vitest, tests/int — needs the dev database running
+DATABASE_SCHEMA=cms pnpm test:int   # as deployed; the schema must exist
 pnpm lint       # eslint
 pnpm exec tsc --noEmit
 ```
+
+Run the suite in `cms` as well before changing anything that writes SQL by
+hand: a table named past the schema resolves locally and fails deployed (see
+CLAUDE.md).
 
 **None of these run in CI.** The only workflow builds the image (and asserts
 the lockfile, see CLAUDE.md), so whatever you do not run locally is not run at

@@ -99,6 +99,15 @@ Three habits that keep it true:
   - **Create new migrations with `DATABASE_SCHEMA=cms`**, so they name `cms`.
     One generated without it targets `public` and fails, or worse, succeeds
     against the wrong schema.
+  - **Raw SQL must name tables through the adapter**, as
+    `${payload.db.tables.<name>}` inside drizzle's `sql` template, never as a
+    quoted string. Payload's own queries carry the schema, but raw SQL resolves
+    through the connection's `search_path`, by default `"$user", public`, so a
+    bare `"info_page"` looks in `public` and fails deployed while working
+    locally. The chapter hook did exactly that: creating a chapter, or
+    changing a chapter's order, rolled back with "Something went wrong".
+    `tests/int/info-chapters.int.spec.ts` catches it only when run with
+    `DATABASE_SCHEMA=cms`.
   - `schemaName` is experimental in Payload: it breaks if a table or enum of the
     same name exists in another schema of the same database. Today the dev
     database's `public` holds only wsj27-project-api's `cases*` tables.
